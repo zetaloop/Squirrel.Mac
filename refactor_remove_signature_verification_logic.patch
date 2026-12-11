@@ -1,13 +1,14 @@
-From d7b9eabbf859481387fbbfc1e04a3e3f0c0a68f4 Mon Sep 17 00:00:00 2001
+From 59318974100fba7768bf06c0c6212a3bea2e8aa9 Mon Sep 17 00:00:00 2001
 From: zetaloop <zetaloop@outlook.com>
 Date: Mon, 4 Aug 2025 19:57:33 +0800
-Subject: refactor: remove signature verification logic
+Subject: [PATCH] refactor: remove signature verification logic
+
 
 diff --git a/Squirrel/SQRLInstaller.m b/Squirrel/SQRLInstaller.m
-index 8969cfd..23958df 100644
+index 2ff5610..79631ca 100644
 --- a/Squirrel/SQRLInstaller.m
 +++ b/Squirrel/SQRLInstaller.m
-@@ -244,7 +244,7 @@ - (RACSignal *)getRequiredKey:(NSString *)key fromRequest:(SQRLShipItRequest *)r
+@@ -247,7 +247,7 @@ NSString * const SQRLInstallerOwnedBundleKey = @"SQRLInstallerOwnedBundle";
  - (RACSignal *)prepareAndValidateUpdateBundleURLForRequest:(SQRLShipItRequest *)request {
  	NSParameterAssert(request != nil);
  
@@ -16,7 +17,7 @@ index 8969cfd..23958df 100644
  		ownedTemporaryDirectoryURL]
  		flattenMap:^(NSURL *directoryURL) {
  			return [self copyBundleAtURL:request.updateBundleURL toDirectory:directoryURL];
-@@ -255,14 +255,6 @@ - (RACSignal *)prepareAndValidateUpdateBundleURLForRequest:(SQRLShipItRequest *)
+@@ -258,14 +258,6 @@ NSString * const SQRLInstallerOwnedBundleKey = @"SQRLInstallerOwnedBundle";
  				ignoreValues]
  				concat:[RACSignal return:bundleURL]];
  		}]
@@ -32,17 +33,17 @@ index 8969cfd..23958df 100644
  }
  
 diff --git a/Squirrel/SQRLUpdater.m b/Squirrel/SQRLUpdater.m
-index d156616..f0b4600 100644
+index b1e49dc..be96514 100644
 --- a/Squirrel/SQRLUpdater.m
 +++ b/Squirrel/SQRLUpdater.m
-@@ -728,9 +728,8 @@ - (RACSignal *)verifyAndPrepareUpdate:(SQRLUpdate *)update fromBundle:(NSBundle
+@@ -1018,9 +1018,8 @@ BOOL isVersionStandard(NSString* version) {
  	NSParameterAssert(update != nil);
  	NSParameterAssert(updateBundle != nil);
  
--	return [[[[self.signature
+-	return [[[self.signature
 -		verifyBundleAtURL:updateBundle.bundleURL]
 -		then:^{
-+	return [[[RACSignal
++	return [[RACSignal
 +		defer:^{
  			NSRunningApplication *currentApplication = NSRunningApplication.currentApplication;
  			NSBundle *appBundle = [NSBundle bundleWithURL:currentApplication.bundleURL];
