@@ -13,46 +13,38 @@ You should not use this in production.
 
 ## Build my own
 
-Checkout [Electron's build docs](https://www.electronjs.org/docs/latest/development/build-instructions-gn).
-
 - Set up your build environment
-  - Xcode, Python, Node.js, etc.
-  - a day of free time
+  - Xcode
   - `npm install -g @electron/build-tools`
 
-- Get the Electron code
+- Get the Squirrel.Mac code
     ```bash
-    mkdir electron && cd electron
-    e init squirrelmac
-    e sync
-    # ↑ This can take hours and use up to 70GB of disk space.
-
-    cd electron/src
-    e shell  # enter the electron build environment
+    git clone https://github.com/Squirrel/Squirrel.Mac.git
+    cd Squirrel.Mac
+    cp standalone.gclient .gclient
+    e d gclient sync
     ```
 
 - Apply this patch to remove the signature verification logic
     ```bash
-    cd third_party/squirrel.mac
     curl https://raw.githubusercontent.com/zetaloop/Squirrel.Mac/refs/heads/mod/refactor_remove_signature_verification_logic.patch | git am
-    cd ../..
     ```
 
 - Generate build configs
     ```bash
-    gn gen out/Release-arm64 --args="import(\"//electron/build/args/testing.gn\") target_cpu=\"arm64\""
-    gn gen out/Release-x64 --args="import(\"//electron/build/args/testing.gn\") target_cpu=\"x64\""
+    buildtools/mac/gn gen out/Release-arm64 --args='is_debug=false target_cpu="arm64" use_lld=false'
+    buildtools/mac/gn gen out/Release-x64 --args='is_debug=false target_cpu="x64" use_lld=false'
     ```
 
 - Build
     ```bash
     # arm64
-    ninja -C out/Release-arm64 squirrel_framework
+    third_party/ninja/ninja -C out/Release-arm64 squirrel_framework
     rm out/Release-arm64/Squirrel.framework/Headers
     rm -r out/Release-arm64/Squirrel.framework/Versions/A/Headers
 
     # x64
-    ninja -C out/Release-x64 squirrel_framework
+    third_party/ninja/ninja -C out/Release-x64 squirrel_framework
     rm out/Release-x64/Squirrel.framework/Headers
     rm -r out/Release-x64/Squirrel.framework/Versions/A/Headers
 
@@ -68,7 +60,7 @@ Checkout [Electron's build docs](https://www.electronjs.org/docs/latest/developm
     ditto -c -k -X --norsrc --noqtn --keepParent out/Release-x64/Squirrel.framework out/Squirrel-x64.zip
     ditto -c -k -X --norsrc --noqtn --keepParent out/Release-universal/Squirrel.framework out/Squirrel-universal.zip
     ```
-- You'll find these in the `electron/src/out` directory:
+- You'll find these in the `out` directory:
 
   `Squirrel-arm64.zip`<br>
   `Squirrel-x64.zip`<br>
